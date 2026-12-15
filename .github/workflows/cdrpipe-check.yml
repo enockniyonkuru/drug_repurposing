@@ -29,10 +29,15 @@ jobs:
           dependencies: '"hard"'
           extra-packages: |
             any::devtools
-            any::roxygen2
+            roxygen2@8.1.2
             any::rcmdcheck
             any::testthat
 
+      # roxygen2 is pinned because the next step compares regenerated output
+      # against what is committed. An unpinned version silently changes its
+      # output format on release and fails the check on an unrelated commit.
+      # To upgrade: bump the pin above, run roxygen2::roxygenise("CDRPipe"),
+      # and commit the regenerated NAMESPACE/man together with the bump.
       - name: Regenerate roxygen docs
         run: Rscript -e 'roxygen2::roxygenise("CDRPipe")'
 

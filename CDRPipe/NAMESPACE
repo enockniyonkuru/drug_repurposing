@@ -46,40 +46,52 @@ export(valid_instance)
 export(validate_candidates)
 import(pheatmap)
 importFrom(R6,R6Class)
-importFrom(UpSetR,fromList)
-importFrom(UpSetR,upset)
-importFrom(dplyr,"%>%")
-importFrom(dplyr,all_of)
-importFrom(dplyr,everything)
-importFrom(dplyr,filter)
-importFrom(dplyr,group_by)
-importFrom(dplyr,pull)
-importFrom(dplyr,select)
-importFrom(dplyr,slice)
-importFrom(dplyr,ungroup)
+importFrom(UpSetR,
+  fromList,
+  upset
+)
+importFrom(dplyr,
+  "%>%",
+  all_of,
+  everything,
+  filter,
+  group_by,
+  pull,
+  select,
+  slice,
+  ungroup
+)
 importFrom(gplots,redblue)
 importFrom(gprofiler2,gconvert)
-importFrom(grDevices,colorRampPalette)
-importFrom(grDevices,dev.off)
-importFrom(grDevices,jpeg)
-importFrom(graphics,abline)
-importFrom(graphics,axis)
-importFrom(graphics,barplot)
-importFrom(graphics,grid)
-importFrom(graphics,hist)
-importFrom(graphics,image)
-importFrom(graphics,layout)
-importFrom(graphics,par)
-importFrom(graphics,text)
-importFrom(grid,gpar)
-importFrom(grid,grid.draw)
-importFrom(grid,grid.newpage)
-importFrom(grid,grid.text)
+importFrom(grDevices,
+  colorRampPalette,
+  dev.off,
+  jpeg
+)
+importFrom(graphics,
+  abline,
+  axis,
+  barplot,
+  grid,
+  hist,
+  image,
+  layout,
+  par,
+  text
+)
+importFrom(grid,
+  gpar,
+  grid.draw,
+  grid.newpage,
+  grid.text
+)
 importFrom(pbapply,pbsapply)
 importFrom(qvalue,qvalue)
 importFrom(reshape2,dcast)
 importFrom(stats,p.adjust)
 importFrom(tibble,column_to_rownames)
 importFrom(tidyr,pivot_wider)
-importFrom(utils,flush.console)
-importFrom(utils,head)
+importFrom(utils,
+  flush.console,
+  head
+)
