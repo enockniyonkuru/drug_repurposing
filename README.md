@@ -1119,7 +1119,11 @@ file.exists("scripts/config.yml")  # Should return TRUE from the repo root
 
 ### 12.2 Citation
 
-*Citation information will be added upon publication of the manuscript*
+If you use CDRPipe in your research, please cite:
+
+> Niyonkuru E, Khan U, Tang X, Almonte L, Chun E, Ametepe B, Pereda Serras C, Oskotsky B, Gaudilliere B, Stevenson DK, Neely J, Giudice LC, Oskotsky T, Sirota M. **Integrating single-cell and bulk transcriptomic perturbation resources reveals complementary therapeutic spaces for drug repurposing.** *bioRxiv* 2026.07.17.739227 (2026). doi: [10.64898/2026.07.17.739227](https://doi.org/10.64898/2026.07.17.739227)
+
+Read the preprint: [bioRxiv](https://www.biorxiv.org/content/10.64898/2026.07.17.739227v1) | [PubMed Central (PMC13419695)](https://pmc.ncbi.nlm.nih.gov/articles/PMC13419695/)
 
 ---
 

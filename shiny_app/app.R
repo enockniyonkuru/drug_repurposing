@@ -577,6 +577,40 @@ ui <- dashboardPage(
           )
         ),
         
+        # Citation Section
+        fluidRow(
+          column(12,
+            box(
+              title = "Publication & Citation",
+              width = 12,
+              status = "primary",
+              solidHeader = TRUE,
+              collapsible = TRUE,
+              collapsed = FALSE,
+              p("If you use CDRPipe in your research, please cite:"),
+              tags$blockquote(
+                style = "font-size: 14px; border-left-color: #0F4C75;",
+                "Niyonkuru E, Khan U, Tang X, Almonte L, Chun E, Ametepe B, Pereda Serras C, Oskotsky B, Gaudilliere B, Stevenson DK, Neely J, Giudice LC, Oskotsky T, Sirota M. ",
+                strong("Integrating single-cell and bulk transcriptomic perturbation resources reveals complementary therapeutic spaces for drug repurposing."),
+                " ", em("bioRxiv"), " 2026.07.17.739227 (2026). doi: ",
+                a(href = "https://doi.org/10.64898/2026.07.17.739227",
+                  target = "_blank",
+                  "10.64898/2026.07.17.739227")
+              ),
+              p(
+                strong("Read the preprint: "),
+                a(href = "https://www.biorxiv.org/content/10.64898/2026.07.17.739227v1",
+                  target = "_blank",
+                  "bioRxiv"),
+                " | ",
+                a(href = "https://pmc.ncbi.nlm.nih.gov/articles/PMC13419695/",
+                  target = "_blank",
+                  "PubMed Central (PMC13419695)")
+              )
+            )
+          )
+        ),
+        
         # Workflow Section
         fluidRow(
           column(12,
