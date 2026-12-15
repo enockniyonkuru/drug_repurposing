@@ -1,0 +1,80 @@
+site_name: CDRPipe
+site_description: Computational Drug Repurposing Pipeline — identify existing drugs that reverse disease gene expression signatures
+site_url: https://enockniyonkuru.github.io/drug_repurposing/
+repo_url: https://github.com/enockniyonkuru/drug_repurposing
+repo_name: enockniyonkuru/drug_repurposing
+edit_uri: edit/main/docs/
+copyright: Bakar Computational Health Sciences Institute, UCSF
+
+theme:
+  name: material
+  language: en
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - User Guide:
+      - R Package: guide/r-package.md
+      - Shiny App: guide/shiny-app.md
+  - Reference:
+      - Configuration: reference/configuration.md
+      - Data Formats: reference/data-formats.md
+      - Troubleshooting: reference/troubleshooting.md
+  - Citation: citation.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/enockniyonkuru/drug_repurposing
+      name: CDRPipe on GitHub
+    - icon: fontawesome/solid/flask
+      link: https://www.cdrpipe.org
+      name: Launch the CDRPipe web app

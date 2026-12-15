@@ -42,7 +42,13 @@ manuscript/
 .Rhistory
 .quarto/
 _book/
-docs/       
+
+############################
+# MkDocs
+############################
+# docs/ holds the documentation site SOURCE and is tracked.
+# site/ is the generated output.
+site/
 ############################
 # R workflow packages
 ############################

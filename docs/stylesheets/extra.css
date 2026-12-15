@@ -1,0 +1,34 @@
+/* CDRPipe palette — matches the Shiny app header (#0F4C75 / #3282B8) */
+
+:root {
+  --md-primary-fg-color:        #0F4C75;
+  --md-primary-fg-color--light: #3282B8;
+  --md-primary-fg-color--dark:  #09344A;
+  --md-accent-fg-color:         #3282B8;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color:        #0F4C75;
+  --md-primary-fg-color--light: #3282B8;
+  --md-primary-fg-color--dark:  #09344A;
+  --md-accent-fg-color:         #4FA3D1;
+  --md-typeset-a-color:         #6FB7DD;
+}
+
+/* Landing-page lead paragraph */
+.md-typeset .lead {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Simple card grid for the home page */
+.md-typeset .grid.cards > ul > li {
+  border-radius: 0.4rem;
+  transition: border-color 125ms, box-shadow 125ms;
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  border-color: var(--md-accent-fg-color);
+  box-shadow: 0 2px 8px rgba(15, 76, 117, 0.18);
+}
