@@ -59,10 +59,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Matches requires-python = ">=3.9" in pyproject.toml. 3.9 is included
-        # deliberately: the modules use PEP 604 unions under
-        # `from __future__ import annotations`, which this pins as working.
-        python-version: ['3.9', '3.12', '3.13']
+        # Matches requires-python = ">=3.10" in pyproject.toml: the floor, and
+        # the two current releases. 3.9 was dropped rather than pinned to an
+        # older runner — it reached end of life in October 2025 and is absent
+        # from the ubuntu-latest tool cache, and claiming support for a release
+        # that gets no security fixes and no CI run is not a claim worth making.
+        python-version: ['3.10', '3.12', '3.13']
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
