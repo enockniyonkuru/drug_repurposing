@@ -35,19 +35,19 @@ jobs:
       - name: Set up R
         uses: r-lib/actions/setup-r@v2
 
-      # The suite covers request validation and the job store, neither of which
-      # needs a perturbation matrix — so CMap and Tahoe are not downloaded here.
-      - name: Install API dependencies
-        uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          extra-packages: |
-            any::plumber
-            any::callr
-            any::DBI
-            any::RSQLite
-            any::jsonlite
-            any::R6
-          dependencies: 'NA'
+      # Installed directly rather than via setup-r-dependencies, which resolves
+      # from a DESCRIPTION file and there is none at the repository root.
+      #
+      # Only what the test suite actually reaches: it sources api/R/*.R and
+      # exercises validation and the job store. Every pkg:: call in those files
+      # sits inside a function, so sourcing needs nothing, and the tests touch
+      # only these three. plumber, callr, arrow and CDRPipe itself are needed to
+      # *run* the API but not to test it, and are deliberately left out to keep
+      # the job quick. setup-r@v2 configures the Posit binary repository, so
+      # these resolve to prebuilt packages.
+      - name: Install API test dependencies
+        run: install.packages(c("DBI", "RSQLite", "jsonlite"))
+        shell: Rscript {0}
 
       - name: Run API tests
         working-directory: api
