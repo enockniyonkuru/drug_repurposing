@@ -64,6 +64,8 @@ nav:
   - User Guide:
       - R Package: guide/r-package.md
       - Shiny App: guide/shiny-app.md
+      - REST API: guide/rest-api.md
+      - Python Package: guide/python-package.md
   - Reference:
       - Configuration: reference/configuration.md
       - Data Formats: reference/data-formats.md

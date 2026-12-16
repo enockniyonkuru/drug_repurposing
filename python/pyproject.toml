@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cdrpipe"
+version = "0.1.0"
+description = "Python client for the CDRPipe transcriptional drug-repurposing API"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+  { name = "Xinyu Tang" },
+  { name = "Enock Niyonkuru", email = "enock.niyonkuru@ucsf.edu" },
+  { name = "Marina Sirota" },
+]
+keywords = ["drug-repurposing", "connectivity-map", "transcriptomics", "bioinformatics", "cmap"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+  "requests>=2.28",
+  "pandas>=1.5",
+]
+
+[project.optional-dependencies]
+parquet = ["pyarrow>=10.0"]
+dev = ["pytest>=7.0", "responses>=0.23", "pyarrow>=10.0"]
+
+[project.urls]
+Homepage = "https://github.com/enockniyonkuru/drug_repurposing"
+Documentation = "https://enockniyonkuru.github.io/drug_repurposing/"
+Issues = "https://github.com/enockniyonkuru/drug_repurposing/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cdrpipe"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

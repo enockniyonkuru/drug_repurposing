@@ -1,0 +1,32 @@
+# API plus one worker, sharing a state volume.
+# Scale workers with: docker compose up --scale worker=3
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    ports: ["8000:8000"]
+    environment:
+      CDRPIPE_DATA_ROOT: /data
+      CDRPIPE_STATE_DIR: /srv/state
+      CDRPIPE_REQUIRE_API_KEY: "false"
+    volumes:
+      - ${CDRPIPE_DATA_ROOT:-../scripts/data}:/data:ro
+      - state:/srv/state
+  worker:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    command: ["Rscript", "worker_main.R"]
+    environment:
+      CDRPIPE_DATA_ROOT: /data
+      CDRPIPE_STATE_DIR: /srv/state
+      # 'pool' keeps each dataset's matrix resident; needs ~4 GB per Tahoe
+      # worker. Use 'spawn' where memory is tight or autoscaled.
+      CDRPIPE_WORKER_MODE: spawn
+      CDRPIPE_JOB_NCORES: 4
+    volumes:
+      - ${CDRPIPE_DATA_ROOT:-../scripts/data}:/data:ro
+      - state:/srv/state
+volumes:
+  state:

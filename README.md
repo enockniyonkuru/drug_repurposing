@@ -19,6 +19,8 @@ disease signature, which makes it a repurposing candidate.
 | [Installation](https://enockniyonkuru.github.io/drug_repurposing/installation/) | Prerequisites, data download, package setup |
 | [R Package guide](https://enockniyonkuru.github.io/drug_repurposing/guide/r-package/) | Running analyses from the command line |
 | [Shiny App guide](https://enockniyonkuru.github.io/drug_repurposing/guide/shiny-app/) | Using the interactive interface |
+| [REST API guide](https://enockniyonkuru.github.io/drug_repurposing/guide/rest-api/) | Running analyses over HTTP from any language |
+| [Python package guide](https://enockniyonkuru.github.io/drug_repurposing/guide/python-package/) | `pip install cdrpipe` — results as DataFrames, no R needed |
 | [Configuration](https://enockniyonkuru.github.io/drug_repurposing/reference/configuration/) | Every `config.yml` parameter |
 | [Troubleshooting](https://enockniyonkuru.github.io/drug_repurposing/reference/troubleshooting/) | Common errors and fixes |
 
@@ -56,6 +58,8 @@ setup, including which data files are required and where they go.
 | [`CDRPipe/`](CDRPipe/) | The R package: scoring, pipeline classes, CLI, tests |
 | [`scripts/`](scripts/) | Entry points (`runall.R`, `compare_profiles.R`), `config.yml`, input data |
 | [`shiny_app/`](shiny_app/) | The interactive web application |
+| [`api/`](api/) | REST API (Plumber) exposing the engine over HTTP |
+| [`python/`](python/) | `cdrpipe` — Python client for the API, returns pandas DataFrames |
 | [`docs/`](docs/) | Source for the documentation site |
 
 Related: [cdrpipe-comparative-analysis](https://github.com/enockniyonkuru/cdrpipe-comparative-analysis)
