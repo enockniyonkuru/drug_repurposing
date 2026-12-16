@@ -1,0 +1,134 @@
+name: Publish Python client to PyPI
+
+# Publishing is deliberately manual and tag-driven. A PyPI release cannot be
+# replaced: a version number, once uploaded, is burned even if the release is
+# deleted. So nothing here runs on an ordinary push.
+#
+# ONE-TIME SETUP (no API token needed — this uses Trusted Publishing/OIDC):
+#
+#   1. Create the project's pending publisher at
+#      https://pypi.org/manage/account/publishing/
+#        PyPI project name : cdrpipe
+#        Owner             : enockniyonkuru
+#        Repository        : drug_repurposing
+#        Workflow          : publish-python.yml
+#        Environment       : pypi
+#   2. Create a `pypi` environment in the repository settings. Adding required
+#      reviewers there means a release waits for a human approval.
+#
+# RELEASING:
+#
+#   1. Bump `version` in python/pyproject.toml and `__version__` in
+#      python/src/cdrpipe/__init__.py (the job below fails if they disagree).
+#   2. Commit, then tag:  git tag python-v0.1.0 && git push origin python-v0.1.0
+#
+# Use the workflow_dispatch entry with `target: testpypi` for a dry run first;
+# TestPyPI is a separate index and burns nothing on the real one.
+
+on:
+  push:
+    tags:
+      - 'python-v*'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Index to publish to'
+        required: true
+        default: testpypi
+        type: choice
+        options:
+          - testpypi
+          - pypi
+
+jobs:
+  build:
+    name: Build and verify
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Tests must pass before anything is built
+        working-directory: python
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+          pytest -q
+
+      # A wheel whose metadata version disagrees with the importable
+      # __version__ is the classic packaging bug: `pip show` and
+      # `cdrpipe.__version__` then report different numbers forever.
+      - name: Check version agreement
+        id: version
+        working-directory: python
+        run: |
+          meta=$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          code=$(python -c "import re;print(re.search(r'__version__ = \"([^\"]+)\"',open('src/cdrpipe/__init__.py').read()).group(1))")
+          echo "pyproject=$meta  __init__=$code"
+          if [ "$meta" != "$code" ]; then
+            echo "::error::version mismatch: pyproject.toml=$meta but __init__.py=$code"
+            exit 1
+          fi
+          echo "version=$meta" >> "$GITHUB_OUTPUT"
+
+      # On a tag push, the tag must name the version being released.
+      - name: Check tag matches version
+        if: startsWith(github.ref, 'refs/tags/python-v')
+        run: |
+          tag="${GITHUB_REF#refs/tags/python-v}"
+          if [ "$tag" != "${{ steps.version.outputs.version }}" ]; then
+            echo "::error::tag python-v$tag does not match version ${{ steps.version.outputs.version }}"
+            exit 1
+          fi
+
+      - name: Build sdist and wheel
+        working-directory: python
+        run: |
+          pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: python/dist/*
+
+  publish-testpypi:
+    name: Publish to TestPyPI
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'testpypi'
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/python-v') || (github.event_name == 'workflow_dispatch' && inputs.target == 'pypi')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-dist
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
