@@ -42,6 +42,22 @@ default_data_root <- function() {
   normalizePath(file.path("..", "scripts", "data"), mustWork = FALSE)
 }
 
+#' Default directory for the job database and job results
+#'
+#' @details
+#' The API process and the worker processes coordinate only through this
+#' directory, so the default must resolve to the same path in every process.
+#' `tempdir()` does not: R creates a fresh per-session temporary directory, so
+#' using it would hand the API and the worker separate SQLite databases, and
+#' submitted jobs would sit in `queued` forever while the worker polled an empty
+#' queue of its own. `tools::R_user_dir()` is stable across processes, scoped to
+#' the user on every platform, and needs no new dependency.
+#'
+#' @return absolute path to the state directory
+default_state_dir <- function() {
+  file.path(tools::R_user_dir("cdrpipe-api", which = "cache"), "state")
+}
+
 #' Assemble the API configuration
 #'
 #' @details
@@ -83,7 +99,11 @@ api_config <- function() {
     default_method       = env_get("CDRPIPE_DEFAULT_METHOD", "drug_level"),
 
     # --- storage ------------------------------------------------------------
-    state_dir   = env_get("CDRPIPE_STATE_DIR", file.path(tempdir(), "cdrpipe-api")),
+    # NOT tempdir(): R gives every process its own, so an API and a worker
+    # started without CDRPIPE_STATE_DIR would each get a private job database
+    # and never see the other's work -- jobs would queue forever with no error.
+    # R_user_dir() is stable across processes and per-user on every platform.
+    state_dir   = env_get("CDRPIPE_STATE_DIR", default_state_dir()),
 
     # --- http ---------------------------------------------------------------
     host        = env_get("CDRPIPE_HOST", "127.0.0.1"),

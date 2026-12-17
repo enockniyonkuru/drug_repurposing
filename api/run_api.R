@@ -4,6 +4,9 @@ API_DIR <- normalizePath(dirname(sub("^--file=", "", grep("^--file=", commandArg
 for (f in list.files(file.path(API_DIR, "R"), pattern = "\\.R$", full.names = TRUE)) source(f)
 cfg <- api_config()
 message(sprintf("[api] http://%s:%d  (docs at /__docs__/)", cfg$host, cfg$port))
+# Printed so that an API/worker state_dir mismatch is visible at startup rather
+# than showing up as jobs that stay queued forever.
+message(sprintf("[api] state_dir=%s", cfg$state_dir))
 pr <- plumber::pr(file.path(API_DIR, "plumber.R"))
 
 # Validation failures are client errors. A plumber filter cannot catch them,

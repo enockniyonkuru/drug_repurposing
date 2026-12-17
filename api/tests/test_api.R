@@ -46,6 +46,27 @@ ok("rejects q outside (0,1]",
    identical(err_field(validate_params(list(params=list(q_threshold=1.5)), cfg)), "params.q_threshold"))
 ok("accepts legacy method", validate_params(list(params=list(method="legacy")), cfg)$method == "legacy")
 
+cat("config\n")
+# The API and the worker are separate processes that coordinate only through
+# state_dir. A per-process default (tempdir()) gives each its own job database,
+# so submitted jobs stay queued forever with no error reported anywhere. Assert
+# the default is process-stable, which is the property that bug violated.
+ok("default state_dir is not inside tempdir()", {
+  withr_unset <- Sys.getenv("CDRPIPE_STATE_DIR", unset = NA)
+  Sys.unsetenv("CDRPIPE_STATE_DIR")
+  d <- api_config()$state_dir
+  if (!is.na(withr_unset)) Sys.setenv(CDRPIPE_STATE_DIR = withr_unset)
+  !startsWith(normalizePath(d, mustWork = FALSE), normalizePath(tempdir(), mustWork = FALSE))
+})
+ok("default state_dir agrees with a separate R process", {
+  mine <- default_state_dir()
+  code <- sprintf(
+    'for (f in list.files("%s", pattern="[.]R$", full.names=TRUE)) source(f); cat(default_state_dir())',
+    file.path(API_DIR, "R"))
+  theirs <- system2("Rscript", c("-e", shQuote(code)), stdout = TRUE, stderr = FALSE)
+  identical(mine, paste(theirs, collapse = ""))
+})
+
 cat("datasets\n")
 ok("registry lists cmap and tahoe", all(c("cmap","tahoe") %in% names(dataset_registry(cfg))))
 ok("public view hides paths", {
