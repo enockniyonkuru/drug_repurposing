@@ -75,6 +75,89 @@ ok("public view hides paths", {
 })
 ok("unknown dataset raises", inherits(tryCatch(dataset_get(cfg,"nope"), error=function(e) e), "error"))
 
+cat("valid instances\n")
+# CDRPipe applies the instance filter by joining the valid-instances table to
+# the profile metadata on `id`. The registered files do not all number their
+# rows the same way -- CMap's starts at 1 like its metadata, Tahoe's starts at 0
+# against metadata starting at 1 -- so the join is only correct once the two are
+# put on the same base. The property asserted here is the one that matters: the
+# flag a profile ends up with is the flag that was written for that profile.
+reg <- dataset_registry(cfg)
+ok("every registered valid-instances file declares its id base", {
+  all(vapply(reg, function(d) {
+    is.null(d$valid_instances) ||
+      (is.numeric(d$valid_instances_id_base) && length(d$valid_instances_id_base) == 1L)
+  }, logical(1)))
+})
+
+vi_dir <- file.path(tempdir(), paste0("cdrpipe-vi-", Sys.getpid()))
+dir.create(vi_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Four profiles, numbered 1..4 in the metadata, the second one flagged invalid.
+# `base` is how the valid-instances copy numbers those same four rows.
+toy_ds <- function(base, label) {
+  meta <- file.path(vi_dir, paste0(label, "_meta.csv"))
+  vi   <- file.path(vi_dir, paste0(label, "_valid.csv"))
+  write.csv(data.frame(id = 1:4, name = c("A","B","C","D"), DrugBank.ID = paste0("DB", 1:4)),
+            meta, row.names = FALSE)
+  write.csv(data.frame(id = seq(base, base + 3L), valid = c(1, 0, 1, 1)),
+            vi, row.names = FALSE)
+  list(id = label, metadata = meta, valid_instances = vi, valid_instances_id_base = base)
+}
+joined_flags <- function(ds, path) {
+  m <- merge(read.csv(ds$metadata, stringsAsFactors = FALSE),
+             read.csv(path, stringsAsFactors = FALSE), by = "id")
+  as.numeric(m[order(m$id), ]$valid)
+}
+
+ok("a file already on the metadata's base is used as it stands", {
+  ds <- toy_ds(1L, "base1")
+  identical(dataset_valid_instances_path(ds, vi_dir), ds$valid_instances)
+})
+ok("base-1 flags land on the profiles they were written for", {
+  ds <- toy_ds(1L, "base1")
+  identical(joined_flags(ds, dataset_valid_instances_path(ds, vi_dir)), c(1, 0, 1, 1))
+})
+ok("base-0 flags land on the profiles they were written for", {
+  ds <- toy_ds(0L, "base0")
+  identical(joined_flags(ds, dataset_valid_instances_path(ds, vi_dir)), c(1, 0, 1, 1))
+})
+ok("a base-0 file joined as stored shifts the flags", {
+  # Guards the test above against passing vacuously: joining without
+  # reconciling the bases must give a different, wrong answer.
+  ds <- toy_ds(0L, "base0")
+  !identical(joined_flags(ds, ds$valid_instances), c(1, 0, 1, 1))
+})
+ok("a declared base that does not fit the metadata is refused", {
+  ds <- toy_ds(0L, "wrongbase"); ds$valid_instances_id_base <- 1L
+  inherits(tryCatch(dataset_valid_instances_path(ds, vi_dir), error = function(e) e), "error")
+})
+ok("an undeclared base is refused rather than guessed", {
+  ds <- toy_ds(0L, "nobase"); ds$valid_instances_id_base <- NULL
+  inherits(tryCatch(dataset_valid_instances_path(ds, vi_dir), error = function(e) e), "error")
+})
+
+# The real Tahoe table names the drug on every row, so the resolved join can be
+# checked profile by profile against the metadata on servers that hold the data.
+if (file.exists(reg$tahoe$metadata) && file.exists(reg$tahoe$valid_instances)) {
+  ok("tahoe valid instances align with tahoe metadata row for row", {
+    p <- dataset_valid_instances_path(reg$tahoe, vi_dir)
+    meta <- read.csv(reg$tahoe$metadata, stringsAsFactors = FALSE)
+    v <- read.csv(p, stringsAsFactors = FALSE)
+    m <- merge(meta[, c("id", "name")], v[, c("id", "drug_name")], by = "id")
+    nrow(m) == nrow(meta) && all(m$name == m$drug_name)
+  })
+} else {
+  cat("  skip tahoe valid instances align with tahoe metadata (data files absent)\n")
+}
+if (file.exists(reg$cmap$metadata) && file.exists(reg$cmap$valid_instances)) {
+  ok("cmap valid instances need no renumbering", {
+    identical(dataset_valid_instances_path(reg$cmap, vi_dir), reg$cmap$valid_instances)
+  })
+} else {
+  cat("  skip cmap valid instances need no renumbering (data files absent)\n")
+}
+
 cat("job store\n")
 sig <- validate_signature(list(signature=list(up=c("A","B"), down=c("C","D"))), cfg)
 prm <- validate_params(list(), cfg)

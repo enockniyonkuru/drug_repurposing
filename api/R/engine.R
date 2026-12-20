@@ -100,11 +100,24 @@ engine_run <- function(ds, sig, params, ncores = 4L, matrix_cache = NULL,
     data.frame(SYMBOL = sig$genes, logfc_dz = sig$logfc),
     tmp, row.names = FALSE, quote = FALSE)
 
+  # The valid-instances tables are not all numbered like their metadata (Tahoe's
+  # starts at 0, its metadata at 1), and CDRPipe joins the two on `id`. Resolve
+  # the file onto the metadata's numbering first, or the filter would mark the
+  # wrong profiles. See dataset_valid_instances_path().
+  valid_path <- if (isTRUE(params$apply_valid_filter)) {
+    p <- dataset_valid_instances_path(ds)
+    # A renumbered copy is ours to clean up; the registry's own file is not.
+    if (!identical(p, ds$valid_instances)) on.exit(unlink(p), add = TRUE)
+    p
+  } else {
+    NULL
+  }
+
   drp <- CDRPipe::DRP$new(
     signatures_rdata   = ds$signatures,
     disease_path       = tmp,
     cmap_meta_path     = ds$metadata,
-    cmap_valid_path    = if (isTRUE(params$apply_valid_filter)) ds$valid_instances else NULL,
+    cmap_valid_path    = valid_path,
     out_dir            = tempdir(),
     gene_key           = "SYMBOL",
     logfc_cols_pref    = "logfc_dz",
